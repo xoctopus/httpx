@@ -4,17 +4,20 @@ import (
 	"encoding/json/jsontext"
 	"errors"
 	"fmt"
+	"net/http"
 	"testing"
 
 	"github.com/xoctopus/x/codex"
 	. "github.com/xoctopus/x/testx"
 
 	. "github.com/xoctopus/httpx/internal/validation"
+	"github.com/xoctopus/httpx/internal/validation/rule"
+	"github.com/xoctopus/httpx/internal/validation/va"
 )
 
 func TestValidationError(t *testing.T) {
 	Expect(t, IsValidationError(errors.New("")), BeFalse())
-	Expect(t, IsValidationError(codex.New(ERROR__INPUT_VALUE)), BeTrue())
+	Expect(t, IsValidationError(codex.New(va.ERROR__INPUT_VALUE)), BeTrue())
 	Expect(t, IsValidationError(&PointerError{}), BeTrue())
 	Expect(t, IsValidationError(nil), BeFalse())
 }
@@ -104,4 +107,17 @@ func TestLocation(t *testing.T) {
 	t.Run("Nil", func(t *testing.T) {
 		Expect(t, WrapLocation(nil, "body"), BeNil[error]())
 	})
+}
+
+// compiling errors are server side faults, validating errors are client side
+// faults, see rule.Error and va.Error
+func TestErrorCodeStatus(t *testing.T) {
+	for _, v := range rule.ERROR_UNDEFINED.CodeValues() {
+		e := codex.New(v.(rule.Error)).(codex.Error)
+		Expect(t, e.CodeStatus(), Equal(http.StatusInternalServerError))
+	}
+	for _, v := range va.ERROR_UNDEFINED.CodeValues() {
+		e := codex.New(v.(va.Error)).(codex.Error)
+		Expect(t, e.CodeStatus(), Equal(http.StatusBadRequest))
+	}
 }

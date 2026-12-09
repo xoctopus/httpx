@@ -182,7 +182,7 @@ func TestUnmarshalDecode(t *testing.T) {
 
 			d2 := jsontext.NewDecoder(bytes.NewBufferString(`"0xInvalid"`))
 			err := validation.UnmarshalDecode(d2, w)
-			Expect(t, err, IsCodeError(validation.ERROR__NOT_MATCH_REGEXP))
+			Expect(t, err, IsCodeError(vax.ERROR__NOT_MATCH_REGEXP))
 		})
 		t.Run("FromValue", func(t *testing.T) {
 			v1 := new(EthAddress)
@@ -212,7 +212,7 @@ func TestUnmarshalDecode(t *testing.T) {
 					jsontext.NewDecoder(bytes.NewReader([]byte("any"))),
 					new(UnregisteredTag),
 				),
-				IsCodeError(validation.ERROR__UNREGISTERED_RULE),
+				IsCodeError(rule.ERROR__UNREGISTERED_RULE),
 			)
 		})
 	})

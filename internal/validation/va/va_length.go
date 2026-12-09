@@ -14,7 +14,7 @@ func NewLengthVa(r rule.Rule) (*LengthVa, error) {
 		if x, _ := r.Min(); !rule.IsNil(x) {
 			length, err := ParseEnumValue[uint](x.String())
 			if err != nil {
-				return nil, codex.Wrapf(ERROR__INVALID_LENGTH_RANGE, err, "got %s", x)
+				return nil, codex.Wrapf(rule.ERROR__INVALID_LENGTH_RANGE, err, "got %s", x)
 			}
 			return &LengthVa{length: new(length)}, nil
 		}
@@ -31,18 +31,18 @@ func NewLengthVa(r rule.Rule) (*LengthVa, error) {
 	if !rule.IsNil(minimum) {
 		v, err := ParseEnumValue[uint](minimum.String())
 		if err != nil {
-			return nil, codex.Wrapf(ERROR__INVALID_LENGTH_RANGE, err, "got %s", minimum)
+			return nil, codex.Wrapf(rule.ERROR__INVALID_LENGTH_RANGE, err, "got %s", minimum)
 		}
 		lr.min = v
 	}
 	if !rule.IsNil(maximum) {
 		v, err := ParseEnumValue[uint](maximum.String())
 		if err != nil {
-			return nil, codex.Wrapf(ERROR__INVALID_LENGTH_RANGE, err, "got %s", minimum)
+			return nil, codex.Wrapf(rule.ERROR__INVALID_LENGTH_RANGE, err, "got %s", minimum)
 		}
 		lr.max = new(v)
 		if lr.min >= *lr.max || lr.exMax && lr.min > *lr.max {
-			return nil, codex.Errorf(ERROR__INVALID_LENGTH_RANGE, "min>max %d>%d", lr.min, *lr.max)
+			return nil, codex.Errorf(rule.ERROR__INVALID_LENGTH_RANGE, "min>max %d>%d", lr.min, *lr.max)
 		}
 	}
 	return lr, nil

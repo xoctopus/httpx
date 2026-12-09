@@ -36,10 +36,10 @@ func (c *_sliceP) New(r rule.Rule) (_ validation.Validator, err error) {
 		return v, nil
 	}
 	if len(params) != 1 {
-		return nil, codex.Errorf(validation.ERROR__SLICE_PARAM, "expect one parameter for element")
+		return nil, codex.Errorf(rule.ERROR__INVALID_SLICE_PARAM, "expect one parameter for element")
 	}
 	if _, ok := params[0].(rule.Rule); !ok {
-		return nil, codex.Errorf(validation.ERROR__SLICE_PARAM, "expect one rule for element")
+		return nil, codex.Errorf(rule.ERROR__INVALID_SLICE_PARAM, "expect one rule for element")
 	}
 	v.elem = params[0].(rule.Rule)
 

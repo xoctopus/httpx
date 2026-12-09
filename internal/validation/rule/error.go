@@ -1,6 +1,9 @@
 package rule
 
-// Error defines error code for validation rule
+import "net/http"
+
+// Error defines error codes of compiling validation rules: parsing rule text and
+// building validators from rules. they are server side faults.
 // +genx:code
 type Error int8
 
@@ -22,4 +25,18 @@ const (
 	ERROR__FAILED_COMPILE_REGEXP               // failed to compile regexp
 	ERROR__INVALID_QUOTED_DEFAULT_TAILER       // invalid rule quoted default value tailer, expect quoted with `'`
 	ERROR__INVALID_LITERAL                     // invalid rule literal
+	ERROR__INVALID_LENGTH_RANGE                // invalid length range, expect 1 or 2 uint values
+	ERROR__INVALID_VALUE_RANGE                 // invalid value range
+	ERROR__INVALID_ENUM                        // invalid enumeration value
+	ERROR__INVALID_MULTIPLE                    // invalid multiple
+	ERROR__INVALID_FLOAT_SCALE                 // invalid float scale, expect most 2 uint, digital max 63 and decimal max 15
+	ERROR__INVALID_INT_BITS                    // invalid int bits, expect most 1 uint max 64
+	ERROR__INVALID_STRING_LENGTH_MODE          // invalid string length mode, expect 'byte' or 'rune'
+	ERROR__INVALID_SLICE_PARAM                 // invalid slice parameter, expect 1 rule for element
+	ERROR__INVALID_MAP_PARAM                   // invalid map parameter, expect 2 rules for key and element
+	ERROR__UNREGISTERED_RULE                   // unregistered rule
 )
+
+func (Error) CodeStatus() int {
+	return http.StatusInternalServerError
+}

@@ -76,7 +76,7 @@ func (v *Float) String() string {
 
 func (v *Float) Validate(value []byte) error {
 	if k := jsontext.Value(value).Kind(); k != jsontext.KindNumber {
-		return codex.Errorf(validation.ERROR__INPUT_TYPE, "expect: float number got: %s", k)
+		return codex.Errorf(va.ERROR__INPUT_TYPE, "expect: float number got: %s", k)
 	}
 
 	text := string(value)
@@ -84,7 +84,7 @@ func (v *Float) Validate(value []byte) error {
 
 	val, err := strconv.ParseFloat(text, 64)
 	if err != nil {
-		return codex.Wrapf(validation.ERROR__INPUT_VALUE, err, "expect float, got %s", text)
+		return codex.Wrapf(va.ERROR__INPUT_VALUE, err, "expect float, got %s", text)
 	}
 
 	return errors.Join(

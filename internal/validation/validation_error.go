@@ -15,7 +15,7 @@ func IsValidationError(err error) bool {
 	if err == nil {
 		return false
 	}
-	if codex.Is[rule.Error](err) || codex.Is[va.Error](err) || codex.Is[Error](err) {
+	if codex.Is[rule.Error](err) || codex.Is[va.Error](err) {
 		return true
 	}
 	_, ok := errors.AsType[*PointerError](err)

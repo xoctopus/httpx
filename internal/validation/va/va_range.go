@@ -12,7 +12,7 @@ import (
 
 func NewRangeVa[T Numeric](r rule.Rule) (*RangeVa[T], error) {
 	if r.LengthMode() {
-		return nil, codex.Errorf(ERROR__INVALID_VALUE_RANGE, "expect range but got length mode")
+		return nil, codex.Errorf(rule.ERROR__INVALID_VALUE_RANGE, "expect range but got length mode")
 	}
 	minimum, exl := r.Min()
 	maximum, exr := r.Max()
@@ -24,7 +24,7 @@ func NewRangeVa[T Numeric](r rule.Rule) (*RangeVa[T], error) {
 	if !rule.IsNil(minimum) {
 		v, err := ParseEnumValue[T](minimum.String())
 		if err != nil {
-			return nil, codex.Wrapf(ERROR__INVALID_VALUE_RANGE, err, "expect type %s, got %s", reflect.TypeFor[T](), minimum.String())
+			return nil, codex.Wrapf(rule.ERROR__INVALID_VALUE_RANGE, err, "expect type %s, got %s", reflect.TypeFor[T](), minimum.String())
 		}
 		vr.min = new(v)
 	}
@@ -32,13 +32,13 @@ func NewRangeVa[T Numeric](r rule.Rule) (*RangeVa[T], error) {
 	if !rule.IsNil(maximum) {
 		v, err := ParseEnumValue[T](maximum.String())
 		if err != nil {
-			return nil, codex.Wrapf(ERROR__INVALID_VALUE_RANGE, err, "expect type %s, got %s", reflect.TypeFor[T](), maximum.String())
+			return nil, codex.Wrapf(rule.ERROR__INVALID_VALUE_RANGE, err, "expect type %s, got %s", reflect.TypeFor[T](), maximum.String())
 		}
 		vr.max = new(v)
 	}
 
 	if vr.min != nil && vr.max != nil && *vr.max <= *vr.min {
-		return nil, codex.Errorf(ERROR__INVALID_VALUE_RANGE, "min>max %d>%d", *vr.min, *vr.max)
+		return nil, codex.Errorf(rule.ERROR__INVALID_VALUE_RANGE, "min>max %d>%d", *vr.min, *vr.max)
 	}
 
 	return vr, nil

@@ -5,9 +5,11 @@ import (
 	"regexp"
 
 	"github.com/xoctopus/x/codex"
+	"github.com/xoctopus/x/misc/must"
 
 	"github.com/xoctopus/httpx/internal/validation"
 	"github.com/xoctopus/httpx/internal/validation/rule"
+	"github.com/xoctopus/httpx/internal/validation/va"
 )
 
 func NewUserDefinedProvider(name string, fn func(unquoted string) error) validation.Provider {
@@ -20,7 +22,8 @@ func NewUserDefinedProvider(name string, fn func(unquoted string) error) validat
 }
 
 func NewRegexpProvider(exp, name, hint string) validation.Provider {
-	re := regexp.MustCompile(exp)
+	re, err := regexp.Compile(exp)
+	must.NoError(codex.Wrap(rule.ERROR__FAILED_COMPILE_REGEXP, err))
 
 	return NewUserDefinedProvider(
 		name,
@@ -28,7 +31,7 @@ func NewRegexpProvider(exp, name, hint string) validation.Provider {
 			if re.MatchString(s) {
 				return nil
 			}
-			return codex.Errorf(validation.ERROR__NOT_MATCH_REGEXP, "expect: %s - (%s) got %s", exp, hint, s)
+			return codex.Errorf(va.ERROR__NOT_MATCH_REGEXP, "expect: %s - (%s) got %s", exp, hint, s)
 		},
 	)
 }
@@ -68,7 +71,7 @@ func (v *UserDefined) String() string {
 
 func (v *UserDefined) Validate(value []byte) error {
 	if k := jsontext.Value(value).Kind(); k != jsontext.KindString {
-		return codex.Errorf(validation.ERROR__INPUT_TYPE, "expect: string got: %s", k)
+		return codex.Errorf(va.ERROR__INPUT_TYPE, "expect: string got: %s", k)
 	}
 
 	unquote, err := jsontext.AppendUnquote(nil, value)

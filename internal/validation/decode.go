@@ -8,7 +8,6 @@ import (
 	"errors"
 	"reflect"
 
-	"github.com/xoctopus/x/codex"
 	"github.com/xoctopus/x/misc/must"
 
 	"github.com/xoctopus/httpx/internal/scanner"
@@ -42,7 +41,7 @@ func UnmarshalDecode(d *jsontext.Decoder, v any, o ...json.Options) error {
 		rv = reflect.ValueOf(v)
 	}
 
-	must.BeTrueWrap(rv.Kind() == reflect.Pointer, codex.New(ERROR__DEC_INVALID_INPUT))
+	must.BeTrueF(rv.Kind() == reflect.Pointer, "expect a pointer to decode into, got %s", rv.Kind())
 
 	if va == nil {
 		if x, ok := v.(TagValidator); ok {

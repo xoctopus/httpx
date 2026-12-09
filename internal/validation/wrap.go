@@ -7,6 +7,7 @@ import (
 	"github.com/xoctopus/x/codex"
 
 	"github.com/xoctopus/httpx/internal/validation/rule"
+	"github.com/xoctopus/httpx/internal/validation/va"
 )
 
 func wrap(v Validator, r rule.Rule) Validator {
@@ -61,7 +62,7 @@ func (o *wrapped) KeyRule() rule.Rule {
 
 func (o *wrapped) Validate(value []byte) error {
 	if jsontext.Value(value).Kind() == jsontext.KindNull && !o.optional {
-		return codex.New(ERROR__MISSING_REQUIRED)
+		return codex.New(va.ERROR__MISSING_REQUIRED)
 	}
 	if o.Validator == nil {
 		return nil

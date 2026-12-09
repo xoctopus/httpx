@@ -17,7 +17,7 @@ func TestIntScale(t *testing.T) {
 	Expect(t, v.Bits(), Equal(uint8(8)))
 
 	v, err = va.NewIntScaleVa(must.NoErrorV(rule.Compile([]byte(`@int256`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_INT_BITS))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_INT_BITS))
 
 	v, err = va.NewIntScaleVa(must.NoErrorV(rule.Compile([]byte(`@int`))))
 	Expect(t, err, Succeed())
@@ -25,13 +25,13 @@ func TestIntScale(t *testing.T) {
 	Expect(t, v.Bits(), Equal(uint8(32)))
 
 	v, err = va.NewIntScaleVa(must.NoErrorV(rule.Compile([]byte(`@int<1,2>`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_INT_BITS))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_INT_BITS))
 
 	v, err = va.NewIntScaleVa(must.NoErrorV(rule.Compile([]byte(`@int<@rule>`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_INT_BITS))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_INT_BITS))
 
 	v, err = va.NewIntScaleVa(must.NoErrorV(rule.Compile([]byte(`@int<abc>`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_INT_BITS))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_INT_BITS))
 
 	v, err = va.NewIntScaleVa(must.NoErrorV(rule.Compile([]byte(`@int<53>`))))
 	Expect(t, err, Succeed())
@@ -50,7 +50,7 @@ func TestIntScale(t *testing.T) {
 	Expect(t, vu.Validate(uint64(257)), IsCodeError(va.ERROR__OUT_OF_INT_BITS))
 	Expect(t, vu.String(), Equal("[-128,127](unsigned 8 bits)"))
 
-	Expect(t, vu.Validate(0.111), IsCodeError(va.ERROR__INVALID_INT_VALUE))
+	ExpectPanic[error](t, func() { _ = vu.Validate(0.111) })
 
 	b := rule.NewBuilder("int")
 	vi.BuiltTo(b)

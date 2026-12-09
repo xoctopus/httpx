@@ -24,19 +24,19 @@ func NewFloatScaleVa(r rule.Rule) (*FloatScaleVa, error) {
 	}
 
 	if len(params) != 1 && len(params) != 2 {
-		return nil, codex.Errorf(ERROR__INVALID_FLOAT_SCALE, "got %d parameters", len(params))
+		return nil, codex.Errorf(rule.ERROR__INVALID_FLOAT_SCALE, "got %d parameters", len(params))
 	}
 
 	if len(params) >= 1 && !rule.IsNil(params[0]) {
 		lit, ok := params[0].(*rule.Literal)
 		if !ok {
-			return nil, codex.Errorf(ERROR__INVALID_FLOAT_SCALE, "invalid parameter got %s", params[0].Type())
+			return nil, codex.Errorf(rule.ERROR__INVALID_FLOAT_SCALE, "invalid parameter got %s", params[0].Type())
 		}
 
 		data := lit.String()
 		v, err := strconv.ParseUint(data, 10, 6)
 		if err != nil {
-			return nil, codex.Wrapf(ERROR__INVALID_FLOAT_SCALE, err, "too much digital max 63 got: %s", data)
+			return nil, codex.Wrapf(rule.ERROR__INVALID_FLOAT_SCALE, err, "too much digital max 63 got: %s", data)
 		}
 		fs.digital = new(uint(v))
 	}
@@ -44,18 +44,18 @@ func NewFloatScaleVa(r rule.Rule) (*FloatScaleVa, error) {
 	if len(params) == 2 && !rule.IsNil(params[1]) {
 		lit, ok := params[1].(*rule.Literal)
 		if !ok {
-			return nil, codex.Errorf(ERROR__INVALID_FLOAT_SCALE, "invalid parameter got %s", params[1].Type())
+			return nil, codex.Errorf(rule.ERROR__INVALID_FLOAT_SCALE, "invalid parameter got %s", params[1].Type())
 		}
 
 		data := lit.String()
 		v, err := strconv.ParseUint(data, 10, 4)
 		if err != nil {
-			return nil, codex.Wrapf(ERROR__INVALID_FLOAT_SCALE, err, "too much decimal max 31 got: %s", data)
+			return nil, codex.Wrapf(rule.ERROR__INVALID_FLOAT_SCALE, err, "too much decimal max 31 got: %s", data)
 		}
 		fs.decimel = new(uint(v))
 		if fs.digital != nil && *fs.decimel >= *fs.digital {
 			return nil, codex.Errorf(
-				ERROR__INVALID_FLOAT_SCALE,
+				rule.ERROR__INVALID_FLOAT_SCALE,
 				"got digital: %d, decimal: %d", *fs.digital, *fs.decimel,
 			)
 		}

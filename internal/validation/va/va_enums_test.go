@@ -45,5 +45,5 @@ func TestEnumVa(t *testing.T) {
 	r, err = rule.Compile([]byte("@int{100.001}"))
 	Expect(t, err, Succeed())
 	v, err = va.NewEnumVa[int](r)
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_ENUM))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_ENUM))
 }

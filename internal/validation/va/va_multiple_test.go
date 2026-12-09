@@ -28,10 +28,10 @@ func TestMultipleVa(t *testing.T) {
 	Expect(t, v, BeNil[*va.MultipleVa[int]]())
 
 	v, err = va.NewMultipleVa[int](must.NoErrorV(rule.Compile([]byte("@int{%0}"))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_MULTIPLE))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_MULTIPLE))
 
 	v, err = va.NewMultipleVa[int](must.NoErrorV(rule.Compile([]byte("@int{%0.001}"))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_MULTIPLE))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_MULTIPLE))
 
 	v, err = va.NewMultipleVa[int](must.NoErrorV(rule.Compile([]byte("@int{%100}"))))
 	Expect(t, err, Succeed())

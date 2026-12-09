@@ -23,22 +23,22 @@ func NewIntScaleVa(r rule.Rule) (*IntScaleVa, error) {
 	if suffix := strings.TrimPrefix(r.Name(), prefix); len(suffix) > 0 {
 		bits, err := strconv.ParseUint(suffix, 10, 8)
 		if err != nil || bits > 64 {
-			return nil, codex.Errorf(ERROR__INVALID_INT_BITS, "expect bits in [1,64] got %s", r.Name())
+			return nil, codex.Errorf(rule.ERROR__INVALID_INT_BITS, "expect bits in [1,64] got %s", r.Name())
 		}
 		is.bits = uint8(bits)
 	} else {
 		params := r.Parameters()
 		if len(params) != 1 && len(params) != 0 {
-			return nil, codex.Errorf(ERROR__INVALID_INT_BITS, "got %d parameters", len(params))
+			return nil, codex.Errorf(rule.ERROR__INVALID_INT_BITS, "got %d parameters", len(params))
 		}
 		if len(params) == 1 {
 			lit, ok := params[0].(*rule.Literal)
 			if !ok {
-				return nil, codex.Errorf(ERROR__INVALID_INT_BITS, "got parameter %s", params[0].Type())
+				return nil, codex.Errorf(rule.ERROR__INVALID_INT_BITS, "got parameter %s", params[0].Type())
 			}
 			bits, err := strconv.ParseUint(lit.String(), 10, 8)
 			if err != nil || bits > 64 {
-				return nil, codex.Errorf(ERROR__INVALID_INT_BITS, "got %s", r.Name())
+				return nil, codex.Errorf(rule.ERROR__INVALID_INT_BITS, "got %s", r.Name())
 			}
 			is.bits = uint8(bits)
 		}
@@ -88,7 +88,7 @@ func (is *IntScaleVa) Validate(v any) error {
 	case uint64:
 		ok = is.unsigned && is.minu <= x && x <= is.maxu
 	default:
-		return codex.Errorf(ERROR__INVALID_INT_VALUE, "got %v(%T)", v, v)
+		panic(fmt.Errorf("expect int64 or uint64, got %v(%T)", v, v))
 	}
 	if ok {
 		return nil

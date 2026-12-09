@@ -7,6 +7,7 @@ import (
 
 	"github.com/xoctopus/httpx/internal/validation"
 	"github.com/xoctopus/httpx/internal/validation/rule"
+	"github.com/xoctopus/httpx/internal/validation/va"
 )
 
 func init() {
@@ -36,7 +37,7 @@ func (v *Boolean) String() string {
 func (v *Boolean) Validate(value []byte) error {
 	k := jsontext.Value(value).Kind()
 	if k != jsontext.KindFalse && k != jsontext.KindTrue {
-		return codex.Errorf(validation.ERROR__INPUT_TYPE, "expect: bool got: %s", k)
+		return codex.Errorf(va.ERROR__INPUT_TYPE, "expect: bool got: %s", k)
 	}
 	return nil
 }

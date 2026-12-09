@@ -39,7 +39,7 @@ func TestRangeVa(t *testing.T) {
 			Expect(t, err, Succeed())
 
 			_, err = va.NewRangeVa[int](r)
-			Expect(t, err, IsCodeError(va.ERROR__INVALID_VALUE_RANGE))
+			Expect(t, err, IsCodeError(rule.ERROR__INVALID_VALUE_RANGE))
 		}
 	})
 

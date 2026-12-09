@@ -23,6 +23,7 @@ import (
 	"github.com/xoctopus/httpx/internal/request"
 	"github.com/xoctopus/httpx/internal/scanner"
 	"github.com/xoctopus/httpx/internal/validation"
+	"github.com/xoctopus/httpx/internal/validation/va"
 )
 
 type Arshaler interface {
@@ -160,7 +161,7 @@ func (p *parameter) UnmarshalReaders(ctx context.Context, f *scanner.Field, read
 			err = t.Into(ctx, readers[i], scanner.WrapField(rv, f))
 		} else {
 			if !(f.Omitempty || f.Omitzero) {
-				err = codex.New(validation.ERROR__MISSING_REQUIRED)
+				err = codex.New(va.ERROR__MISSING_REQUIRED)
 			}
 		}
 

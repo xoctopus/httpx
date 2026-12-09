@@ -37,13 +37,13 @@ func (c *_mapP) New(r rule.Rule) (_ validation.Validator, err error) {
 	}
 
 	if len(params) != 2 {
-		return nil, codex.Errorf(validation.ERROR__MAP_PARAM, "expect 2 parameters for key and value")
+		return nil, codex.Errorf(rule.ERROR__INVALID_MAP_PARAM, "expect 2 parameters for key and value")
 	}
 	kr, vr := false, false
 	v.keyRule, kr = params[0].(rule.Rule)
 	v.eleRule, vr = params[1].(rule.Rule)
 	if !kr || !vr {
-		return nil, codex.Errorf(validation.ERROR__MAP_PARAM, "expect rule parameters for key and value")
+		return nil, codex.Errorf(rule.ERROR__INVALID_MAP_PARAM, "expect rule parameters for key and value")
 	}
 
 	v.keyRule = params[0].(rule.Rule)

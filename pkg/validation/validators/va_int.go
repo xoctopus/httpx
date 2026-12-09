@@ -32,6 +32,20 @@ func (_integerP) Variants() []string {
 	return variants
 }
 
+func newIntVa[T int64 | uint64](scale *va.IntScaleVa, r rule.Rule) (_ validation.Validator, err error) {
+	v := &Int[T]{IntScaleVa: scale}
+	if v.RangeVa, err = va.NewRangeVa[T](r); err != nil {
+		return nil, err
+	}
+	if v.EnumVa, err = va.NewEnumVa[T](r); err != nil {
+		return nil, err
+	}
+	if v.MultipleVa, err = va.NewMultipleVa[T](r); err != nil {
+		return nil, err
+	}
+	return v, nil
+}
+
 func (p *_integerP) New(r rule.Rule) (validation.Validator, error) {
 	scale, err := va.NewIntScaleVa(r)
 	if err != nil {
@@ -39,33 +53,9 @@ func (p *_integerP) New(r rule.Rule) (validation.Validator, error) {
 	}
 
 	if scale.Unsigned() {
-		v := &Int[uint64]{
-			IntScaleVa: scale,
-		}
-		if v.RangeVa, err = va.NewRangeVa[uint64](r); err != nil {
-			return nil, err
-		}
-		if v.EnumVa, err = va.NewEnumVa[uint64](r); err != nil {
-			return nil, err
-		}
-		if v.MultipleVa, err = va.NewMultipleVa[uint64](r); err != nil {
-			return nil, err
-		}
-		return v, nil
+		return newIntVa[uint64](scale, r)
 	}
-	v := &Int[int64]{
-		IntScaleVa: scale,
-	}
-	if v.RangeVa, err = va.NewRangeVa[int64](r); err != nil {
-		return nil, err
-	}
-	if v.EnumVa, err = va.NewEnumVa[int64](r); err != nil {
-		return nil, err
-	}
-	if v.MultipleVa, err = va.NewMultipleVa[int64](r); err != nil {
-		return nil, err
-	}
-	return v, nil
+	return newIntVa[int64](scale, r)
 }
 
 type Int[T int64 | uint64] struct {
@@ -93,7 +83,7 @@ func (v *Int[T]) String() string {
 func (v *Int[T]) Validate(value []byte) error {
 	k := jsontext.Value(value).Kind()
 	if k != jsontext.KindNumber {
-		return codex.Errorf(validation.ERROR__INPUT_TYPE, "expect: integer number got: %s", k)
+		return codex.Errorf(va.ERROR__INPUT_TYPE, "expect: integer number got: %s", k)
 	}
 
 	x := *new(T)
@@ -101,13 +91,13 @@ func (v *Int[T]) Validate(value []byte) error {
 	case uint64:
 		u, err := strconv.ParseUint(string(value), 10, 64)
 		if err != nil {
-			return codex.Wrap(validation.ERROR__INPUT_VALUE, err)
+			return codex.Wrap(va.ERROR__INPUT_VALUE, err)
 		}
 		x = T(u)
 	default:
 		u, err := strconv.ParseInt(string(value), 10, 64)
 		if err != nil {
-			return codex.Wrap(validation.ERROR__INPUT_VALUE, err)
+			return codex.Wrap(va.ERROR__INPUT_VALUE, err)
 		}
 		x = T(u)
 	}

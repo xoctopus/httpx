@@ -30,10 +30,10 @@ func NewMultipleVa[T Numeric](r rule.Rule) (*MultipleVa[T], error) {
 	}
 	div, err := ParseEnumValue[T](string(data[1:]))
 	if err != nil {
-		return nil, codex.Wrapf(ERROR__INVALID_MULTIPLE, err, "expect type %s got %s", reflect.TypeFor[T](), string(data[1:]))
+		return nil, codex.Wrapf(rule.ERROR__INVALID_MULTIPLE, err, "expect type %s got %s", reflect.TypeFor[T](), string(data[1:]))
 	}
 	if div == T(0) {
-		return nil, codex.Errorf(ERROR__INVALID_MULTIPLE, "for multiple value should not equal 0")
+		return nil, codex.Errorf(rule.ERROR__INVALID_MULTIPLE, "for multiple value should not equal 0")
 	}
 	return &MultipleVa[T]{div: div}, nil
 }

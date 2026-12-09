@@ -134,7 +134,7 @@ func (vs *validators) New(o Option) (Validator, error) {
 		name := o.Rule.Name()
 		p, ok := vs.providers[name]
 		if !ok {
-			return nil, codex.Errorf(ERROR__UNREGISTERED_RULE, "rule name: %s", o.Rule.Name())
+			return nil, codex.Errorf(rule.ERROR__UNREGISTERED_RULE, "rule name: %s", o.Rule.Name())
 		}
 		v, err := p.New(o.Rule)
 		if err != nil {

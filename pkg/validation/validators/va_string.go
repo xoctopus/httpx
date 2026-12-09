@@ -43,11 +43,11 @@ func (p *_stringP) New(r rule.Rule) (_ validation.Validator, err error) {
 		return v, nil
 	}
 	if len(params) != 1 {
-		return nil, codex.Errorf(validation.ERROR__STRING_LENGTH_MODE, "most 1 parameter")
+		return nil, codex.Errorf(rule.ERROR__INVALID_STRING_LENGTH_MODE, "most 1 parameter")
 	}
 	mode := string(params[0].Bytes())
 	if mode != BYTE_MODE && mode != RUNE_MODE {
-		return nil, codex.Errorf(validation.ERROR__STRING_LENGTH_MODE, "got %s", mode)
+		return nil, codex.Errorf(rule.ERROR__INVALID_STRING_LENGTH_MODE, "got %s", mode)
 	}
 
 	return v, nil
@@ -91,7 +91,7 @@ func (v *String) SetFormat(f string) {
 
 func (v *String) Validate(value []byte) error {
 	if k := jsontext.Value(value).Kind(); k != jsontext.KindString {
-		return codex.Errorf(validation.ERROR__INPUT_TYPE, "expect: string got: %s", k)
+		return codex.Errorf(va.ERROR__INPUT_TYPE, "expect: string got: %s", k)
 	}
 
 	unquote, err := jsontext.AppendUnquote(nil, value)

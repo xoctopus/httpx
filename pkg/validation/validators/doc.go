@@ -76,13 +76,15 @@
 //
 // Slice
 //
-//	@slice<@float32>         => slice MUST be with float32 elements
-//	@slice<@int8{1,2,3}>[5]  => slice MUST be with int8 elements and length MUST be 5, and each element MUST be one of {1,2,3}
+//	@slice<@float32>        => slice MUST be with float32 elements
+//	@slice<@int8{1,2,3}>[5] => slice MUST be with int8 elements and length MUST be 5, and each element MUST be one of {1,2,3}
 //
 // Map
 //
-//		@map<@string{A,B,C},@int>[,100]
-//	                          => map MUST be with string key and key MUST be one
-//	                             of A,B,C and MUST be with int value
-//	                             and map length MUST between 0 and 100
+//	@map<@string{A,B,C},@int>[,100]
+//	                        => map:
+//	                          map key MUST be string type;
+//	                          map key MUST be one of A,B,C
+//	                          map value MUST be int type
+//	                          map length MUST between 0 and 100
 package validators

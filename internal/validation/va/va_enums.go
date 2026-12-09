@@ -38,7 +38,7 @@ func NewEnumVa[T Enum](r rule.Rule) (*EnumVa[T], error) {
 	for _, v := range values {
 		vt, err := ParseEnumValue[T](string(v.Bytes()))
 		if err != nil {
-			return nil, codex.Wrapf(ERROR__INVALID_ENUM, err, "expect type %s got %s", reflect.TypeFor[T](), string(v.Bytes()))
+			return nil, codex.Wrapf(rule.ERROR__INVALID_ENUM, err, "expect type %s got %s", reflect.TypeFor[T](), string(v.Bytes()))
 		}
 		es.mm[vt] = struct{}{}
 	}

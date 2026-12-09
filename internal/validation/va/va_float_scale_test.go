@@ -17,22 +17,22 @@ func TestFloatScaleVa(t *testing.T) {
 	Expect(t, v.Validate("10000000000.000000001"), Succeed())
 
 	v, err = va.NewFloatScaleVa(must.NoErrorV(rule.Compile([]byte(`@float<1,2,3>`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_FLOAT_SCALE))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_FLOAT_SCALE))
 
 	v, err = va.NewFloatScaleVa(must.NoErrorV(rule.Compile([]byte(`@float<@rule,2>`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_FLOAT_SCALE))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_FLOAT_SCALE))
 
 	v, err = va.NewFloatScaleVa(must.NoErrorV(rule.Compile([]byte(`@float<abc,2>`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_FLOAT_SCALE))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_FLOAT_SCALE))
 
 	v, err = va.NewFloatScaleVa(must.NoErrorV(rule.Compile([]byte(`@float<5,@rule>`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_FLOAT_SCALE))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_FLOAT_SCALE))
 
 	v, err = va.NewFloatScaleVa(must.NoErrorV(rule.Compile([]byte(`@float<5,abc>`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_FLOAT_SCALE))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_FLOAT_SCALE))
 
 	v, err = va.NewFloatScaleVa(must.NoErrorV(rule.Compile([]byte(`@float<5,8>`))))
-	Expect(t, err, IsCodeError(va.ERROR__INVALID_FLOAT_SCALE))
+	Expect(t, err, IsCodeError(rule.ERROR__INVALID_FLOAT_SCALE))
 
 	v, err = va.NewFloatScaleVa(must.NoErrorV(rule.Compile([]byte(`@float<5,2>`))))
 	Expect(t, err, Succeed())
