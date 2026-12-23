@@ -32,8 +32,9 @@ type UnmarshalDecoder interface {
 func UnmarshalDecode(d *jsontext.Decoder, v any, o ...json.Options) error {
 	var va Validator
 
-	if x, ok := v.(scanner.WrappedField); ok {
-		v, va = x.Unwrap(), must.NoErrorV(NewFromStructField(x.Field()))
+	w, wrapped := v.(scanner.WrappedField)
+	if wrapped {
+		v = w.Unwrap()
 	}
 
 	rv, ok := v.(reflect.Value)
@@ -43,8 +44,26 @@ func UnmarshalDecode(d *jsontext.Decoder, v any, o ...json.Options) error {
 
 	must.BeTrueF(rv.Kind() == reflect.Pointer, "expect a pointer to decode into, got %s", rv.Kind())
 
+	if wrapped {
+		f, t := w.Field(), rv.Type().Elem()
+		var err error
+		if va, err = NewFromStructField(f); err != nil {
+			return err
+		}
+		// an element of a multiple field, eg: one of repeated parameters
+		if f.Multiple() && t == f.Type.Elem() {
+			option := Option{Type: t}
+			if x, ok := va.(WithElemRule); ok {
+				option.Rule = x.ElemRule()
+			}
+			if va, err = New(option); err != nil {
+				return err
+			}
+		}
+	}
+
 	if va == nil {
-		if x, ok := v.(TagValidator); ok {
+		if x, ok := rv.Interface().(TagValidator); ok {
 			if tag := x.ValidationTag(); tag != "" {
 				r, err := rule.Compile(tag)
 				if err != nil {
@@ -325,17 +344,18 @@ func (av *array) UnmarshalDecode(d *jsontext.Decoder, o ...json.Options) error {
 		if _, err = d.ReadToken(); err != nil {
 			return err
 		}
-		if post, ok := av.Validator.(PostValidator); ok {
-			if err = post.PostValidate(av.Value); err != nil {
-				return WrapPointer(err, d.StackPointer())
-			}
-		}
 		if i == 0 {
 			if av.Kind() == reflect.Slice {
 				av.Set(reflect.MakeSlice(av.Type(), 0, 0))
 			}
 		} else {
 			av.SetLen(i)
+		}
+		// after SetLen: av is grown to its capacity while decoding elements
+		if post, ok := av.Validator.(PostValidator); ok {
+			if err = post.PostValidate(av.Value); err != nil {
+				return WrapPointer(err, d.StackPointer())
+			}
 		}
 		return nil
 	default:

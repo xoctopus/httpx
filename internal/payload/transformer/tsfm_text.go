@@ -63,7 +63,7 @@ func (p *textT) Into(_ context.Context, r io.ReadCloser, v any) error {
 		if err != nil {
 			return err
 		}
-		err = validation.Unmarshal(data, x)
+		err = validation.Unmarshal(data, v)
 	}
 	return err
 }

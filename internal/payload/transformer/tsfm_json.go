@@ -34,7 +34,7 @@ func (p *jsonT) Media() string {
 	return p.media
 }
 
-func (p *jsonT) Into(ctx context.Context, r io.ReadCloser, v any) error {
+func (p *jsonT) Into(_ context.Context, r io.ReadCloser, v any) error {
 	defer func() { _ = r.Close() }()
 
 	u := scanner.UnwrapField(v)
@@ -51,7 +51,7 @@ func (p *jsonT) Into(ctx context.Context, r io.ReadCloser, v any) error {
 		return x.UnmarshalJSON(raw)
 	}
 
-	return validation.UnmarshalReader(r, u)
+	return validation.UnmarshalReader(r, v)
 }
 
 func (p *jsonT) Prepare(ctx context.Context, v any) (content.Content, error) {

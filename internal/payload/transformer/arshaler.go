@@ -26,18 +26,49 @@ import (
 	"github.com/xoctopus/httpx/internal/validation/va"
 )
 
+// Arshaler marshals and unmarshals a request parameter struct, whose fields are
+// located by `in` tag: header, path, query, cookie and body.
+//
+// A field is multiple when it is a slice or an array without `string` option,
+// each element of it is one value of the parameter, eg: `?ids=1&ids=2`.
+//
+// Unmarshalling validates fields by their rules and fails fast on the first
+// error, see UnmarshalRequest.
 type Arshaler interface {
+	// Type returns the type of the parameter struct
 	Type() reflect.Type
-	Values(*scanner.Field) iter.Seq[reflect.Value]
-	ValuesForModification(*scanner.Field, int) iter.Seq2[int, reflect.Value]
+	// Values yields the values of f for marshalling: the elements of a multiple
+	// field, otherwise the field itself
+	Values(f *scanner.Field) iter.Seq[reflect.Value]
+	// ValuesForModification yields the indexes and pointers of n values of f to
+	// unmarshal into. a multiple field is grown to hold n elements and yields
+	// nothing when n is 0. a single field yields itself with index 0.
+	ValuesForModification(f *scanner.Field, n int) iter.Seq2[int, reflect.Value]
 
+	// MarshalValues marshals the values of f to texts, zero values are skipped
+	// for fields with `omitempty` or `omitzero`
 	MarshalValues(ctx context.Context, f *scanner.Field) (values []string, err error)
+	// UnmarshalValues unmarshals texts into f. the default value of f is used
+	// when values is empty, see UnmarshalFieldByReaders.
 	UnmarshalValues(ctx context.Context, f *scanner.Field, values []string) error
-	UnmarshalReaders(ctx context.Context, f *scanner.Field, readers []io.ReadCloser) error
+	// UnmarshalFieldByReaders unmarshals and validates field f, one reader for
+	// one value. each value is validated by the rule of f, or by the element
+	// rule for a multiple field, whose whole is validated after all elements
+	// (eg: length). a missing value of a required field is an error of
+	// va.ERROR__MISSING_REQUIRED. the pointers of errors of a multiple field are
+	// prefixed by the element index.
+	UnmarshalFieldByReaders(ctx context.Context, f *scanner.Field, readers []io.ReadCloser) error
 
+	// MarshalRequest builds a request of method to the path of segments, filled
+	// with the fields
 	MarshalRequest(ctx context.Context, method string, segments path.Segments) (*http.Request, error)
+	// UnmarshalRequest unmarshals r into the fields location by location, the
+	// body is unmarshalled once by the first body field. an error is located in
+	// r: its location is one of payload.Locations and its pointer is relative
+	// to the root of that location, eg: `/ids/1` in query, `/items/0` in body.
 	UnmarshalRequest(r request.Request) error
-	UnmarshalUnderlyingRequest(*http.Request) error
+	// UnmarshalUnderlyingRequest is UnmarshalRequest of a *http.Request
+	UnmarshalUnderlyingRequest(r *http.Request) error
 }
 
 func NewRequest(ctx context.Context, method, path_ string, payload any) (*http.Request, error) {
@@ -123,12 +154,12 @@ func (p *parameter) ValuesForModification(f *scanner.Field, n int) iter.Seq2[int
 
 func (p *parameter) UnmarshalValues(ctx context.Context, f *scanner.Field, values []string) error {
 	if len(values) == 0 {
-		va, err := validation.NewFromStructField(f)
+		vv, err := validation.NewFromStructField(f)
 		if err != nil {
 			return err
 		}
 
-		if x, ok := va.(validation.WithDefaults); ok {
+		if x, ok := vv.(validation.WithDefaults); ok {
 			if v := x.Defaults(); len(v) > 0 {
 				d := jsontext.Value(v)
 				if d.Kind() == jsontext.KindString {
@@ -147,10 +178,10 @@ func (p *parameter) UnmarshalValues(ctx context.Context, f *scanner.Field, value
 	for i := range values {
 		readers[i] = io.NopCloser(bytes.NewBufferString(values[i]))
 	}
-	return p.UnmarshalReaders(ctx, f, readers)
+	return p.UnmarshalFieldByReaders(ctx, f, readers)
 }
 
-func (p *parameter) UnmarshalReaders(ctx context.Context, f *scanner.Field, readers []io.ReadCloser) error {
+func (p *parameter) UnmarshalFieldByReaders(ctx context.Context, f *scanner.Field, readers []io.ReadCloser) error {
 	for i, rv := range p.ValuesForModification(f, len(readers)) {
 		t, err := New(rv.Elem().Type(), f.Tag.Get("mime"), ForUnmarshalling)
 		if err != nil {
@@ -173,6 +204,17 @@ func (p *parameter) UnmarshalReaders(ctx context.Context, f *scanner.Field, read
 			return validation.PrefixPointer(err, jsontext.Pointer("").AppendToken(strconv.Itoa(i)))
 		}
 		return err
+	}
+
+	// elements are validated one by one above, then validate the whole, eg: length
+	if f.Multiple() && len(readers) > 0 {
+		v, err := validation.NewFromStructField(f)
+		if err != nil {
+			return err
+		}
+		if x, ok := v.(validation.PostValidator); ok {
+			return x.PostValidate(f.GetOrNewAt(p.Value))
+		}
 	}
 	return nil
 }
@@ -343,7 +385,8 @@ func (p *parameter) UnmarshalRequest(r request.Request) error {
 
 	for loc := range payload.Locations {
 		for f := range s.RangeIn(loc) {
-			if loc == "body" {
+			switch loc {
+			case payload.BODY:
 				once.Do(func() {
 					body := r.Body()
 					if body == nil {
@@ -359,24 +402,26 @@ func (p *parameter) UnmarshalRequest(r request.Request) error {
 					}
 					err = t.Into(r.Context(), body, rv.Addr())
 				})
-			} else {
+			default:
 				// FIXME here should fix embedded fields
 				err = p.UnmarshalValues(r.Context(), f, r.ValuesIn(loc, f.Name))
 			}
-
-			if err != nil {
-				// the position is a JSON Pointer relative to the root of loc:
-				// the root of body is the whole body, the root of the others is
-				// the parameters of loc, see status.Detail
-				switch loc {
-				case payload.BODY:
-				case payload.HEADER:
-					err = validation.PrefixPointer(err, jsontext.Pointer("").AppendToken(textproto.CanonicalMIMEHeaderKey(f.Name)))
-				default:
-					err = validation.PrefixPointer(err, jsontext.Pointer("").AppendToken(f.Name))
-				}
-				return validation.WrapLocation(err, loc)
+			if err == nil {
+				continue
 			}
+
+			// the position is a JSON Pointer relative to the root of loc:
+			// the root of body is the whole body, the root of the others is
+			// the parameters of loc, see status.Detail
+			switch loc {
+			case payload.BODY:
+				// the root of body is the whole body. SKIPPED
+			case payload.HEADER:
+				err = validation.PrefixPointer(err, jsontext.Pointer("").AppendToken(textproto.CanonicalMIMEHeaderKey(f.Name)))
+			default:
+				err = validation.PrefixPointer(err, jsontext.Pointer("").AppendToken(f.Name))
+			}
+			return validation.WrapLocation(err, loc)
 		}
 	}
 

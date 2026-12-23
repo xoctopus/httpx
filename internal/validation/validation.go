@@ -79,30 +79,40 @@ func New(option Option) (Validator, error) {
 	return gValidators.New(option)
 }
 
+var gFields = syncx.NewSmap[*scanner.Field, func() (Validator, error)]()
+
+// NewFromStructField returns the validator of f. rules of a field are compiled
+// once: fields are cached by [scanner.Structs], so validators are cached by them.
 func NewFromStructField(f *scanner.Field) (Validator, error) {
-	opt := Option{
-		Type: f.Type,
-		Text: f.String,
+	get, ok := gFields.Load(f)
+	if !ok {
+		get, _ = gFields.LoadOrStore(f, sync.OnceValues(func() (Validator, error) {
+			opt := Option{
+				Type: f.Type,
+				Text: f.String,
+			}
+
+			b := rule.NewBuilder("")
+
+			if tag, ok := f.Tag.Lookup("validate"); ok {
+				r, err := rule.Compile(tag)
+				if err != nil {
+					return nil, err
+				}
+				b = r.(rule.Builder)
+			}
+
+			if v, ok := f.Tag.Lookup("default"); ok {
+				b.SetDefaults(rule.NewLiteral(v))
+			}
+
+			b.SetOptional(f.Omitzero || f.Omitempty)
+			opt.Rule = b
+
+			return New(opt)
+		}))
 	}
-
-	b := rule.NewBuilder("")
-
-	if tag, ok := f.Tag.Lookup("validate"); ok {
-		r, err := rule.Compile(tag)
-		if err != nil {
-			return nil, err
-		}
-		b = r.(rule.Builder)
-	}
-
-	if v, ok := f.Tag.Lookup("default"); ok {
-		b.SetDefaults(rule.NewLiteral(v))
-	}
-
-	b.SetOptional(f.Omitzero || f.Omitempty)
-	opt.Rule = b
-
-	return New(opt)
+	return get()
 }
 
 type validators struct {

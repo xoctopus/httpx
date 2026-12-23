@@ -100,7 +100,7 @@ func (t *multipartT) Into(ctx context.Context, r io.ReadCloser, v any) error {
 				readers[i] = request.ReadCloserWithHeader(file, http.Header(fh.Header))
 			}
 
-			if err = pv.UnmarshalReaders(ctx, sf, readers); err != nil {
+			if err = pv.UnmarshalFieldByReaders(ctx, sf, readers); err != nil {
 				return validation.PrefixPointer(err, jsontext.Pointer("").AppendToken(sf.Name))
 			}
 			continue
